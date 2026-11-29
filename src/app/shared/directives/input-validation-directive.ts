@@ -19,6 +19,8 @@ export class InputValidationDirective {
   private readonly _elementRef = inject(ElementRef);
   private readonly _renderer2 = inject(Renderer2);
 
+  private errorElement: HTMLElement | null = null;
+
   @Input() errorMessage = 'Campo inválido';
 
   ngOnInit() {
@@ -46,9 +48,11 @@ export class InputValidationDirective {
     if (isInvalid) {
       console.log('Está inválido');
       this.setInvalidStyles();
+      this.showError();
     } else {
       console.log('Está válido');
       this.setValidStyles();
+      this.hideError();
     }
   }
 
@@ -74,5 +78,36 @@ export class InputValidationDirective {
     this._renderer2.addClass(el, 'border-zinc-800');
     this._renderer2.addClass(el, 'focus:border-violet-500');
     this._renderer2.addClass(el, 'focus:ring-violet-500');
+  }
+
+  hideError() {
+    if(!this.errorElement) return;
+
+    const parent = this._elementRef.nativeElement.parentNode;
+    this._renderer2.removeChild(parent, this.errorElement);
+    this.errorElement = null;
+  }
+
+  showError() {
+    if(this.errorElement) return;
+
+    // Criando paragrafos
+    this.errorElement = this._renderer2.createElement('p');
+    const text = this._renderer2.createText(this.errorMessage);
+    this._renderer2.appendChild(this.errorElement, text);
+
+    // Adicionando classes
+    this._renderer2.addClass(this.errorElement, 'text-red-500');
+    this._renderer2.addClass(this.errorElement, 'text-sm');
+    this._renderer2.addClass(this.errorElement, 'mt-1');
+
+    const parent = this._elementRef.nativeElement.parentNode;
+    const nextSibling = this._elementRef.nativeElement.nextSibling;
+
+    if (nextSibling) {
+      this._renderer2.insertBefore(parent, this.errorElement, nextSibling);
+    } else {
+      this._renderer2.appendChild(parent, this.errorElement);
+    }
   }
 }
