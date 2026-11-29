@@ -24,17 +24,13 @@ export class InputValidationDirective {
   @Input() errorMessage = 'Campo inválido';
 
   ngOnInit() {
-    console.log('OnInit');
-    this._ngControl.statusChanges?.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
-      console.log('Status mudou!');
-
-      this.updateStatus();
-    });
+    this._ngControl.statusChanges
+      ?.pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => this.updateStatus());
   }
 
   @HostListener('blur')
   onBlur() {
-    console.log('onBlur');
     this.updateStatus();
   }
 
@@ -46,11 +42,9 @@ export class InputValidationDirective {
     const isInvalid = control.invalid && control.touched;
 
     if (isInvalid) {
-      console.log('Está inválido');
       this.setInvalidStyles();
       this.showError();
     } else {
-      console.log('Está válido');
       this.setValidStyles();
       this.hideError();
     }
@@ -81,7 +75,7 @@ export class InputValidationDirective {
   }
 
   hideError() {
-    if(!this.errorElement) return;
+    if (!this.errorElement) return;
 
     const parent = this._elementRef.nativeElement.parentNode;
     this._renderer2.removeChild(parent, this.errorElement);
@@ -89,7 +83,7 @@ export class InputValidationDirective {
   }
 
   showError() {
-    if(this.errorElement) return;
+    if (this.errorElement) return;
 
     // Criando paragrafos
     this.errorElement = this._renderer2.createElement('p');
