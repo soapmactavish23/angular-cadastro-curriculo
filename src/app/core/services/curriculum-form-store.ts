@@ -24,6 +24,10 @@ export class CurriculumFormStore {
     ]),
   });
 
+  get curriculumFormGroup() {
+    return this.curriculumForm;
+  }
+
   get personalFormGroup() {
     return this.curriculumForm.get('personal') as FormGroup;
   }
